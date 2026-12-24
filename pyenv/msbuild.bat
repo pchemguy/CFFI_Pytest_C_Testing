@@ -103,7 +103,10 @@ exit /b %_EXIT_STATUS%
 :: ============================================================================
 :MSVS_LOCATIONS
 
-set "_EXIT_STATUS=0"
+setlocal
+
+set "DIRCMD="
+set "EXIT_STATUS=0"
 
 for %%P in (
     "%ProgramFiles%\Microsoft Visual Studio" 
@@ -114,17 +117,16 @@ for %%P in (
     for /f "usebackq delims=" %%Y in (`dir /b /ad /O:-N "%%~P" 2^>nul`) do (
         for /d %%E in ("%%~P\%%Y\*") do (
             if exist "%%~fE\%VCVARS64%" (
-               set "_VCVARS=%%~fE\%VCVARS64%"
-               exit /b 0
+               endlocal & set "_VCVARS=%%~fE\%VCVARS64%" & exit /b 0
             )
         )
     )
 )
 
-set "_EXIT_STATUS=1"
+set "EXIT_STATUS=1"
 
-if not defined _EXIT_STATUS (set "_EXIT_STATUS=0")
-exit /b %_EXIT_STATUS%
+if not defined EXIT_STATUS (set "EXIT_STATUS=0")
+endlocal & exit /b %EXIT_STATUS%
 :: ============================================================================
 :: ============================================================================ MSVS_LOCATIONS END
 
@@ -221,7 +223,7 @@ set "WIDTH=15"
 set "TOOL_LABEL=VCINSTALLDIR=%PAD10%%PAD10%%PAD10%%PAD10%"
 set "TOOL_LABEL=!TOOL_LABEL:~0,%WIDTH%!"
 if exist "%VCINSTALLDIR%" (
-    echo %INFO% %TOOL_LABEL% %VCINSTALLDIR%
+    echo %INFO% %TOOL_LABEL% "%VCINSTALLDIR%"
 ) else (
     echo %ERROR% VCINSTALLDIR is not set.
     set "EXIT_STATUS=1"
@@ -305,7 +307,7 @@ for /f "usebackq delims=" %%I in (`where "%TOOL%" 2^>nul`) do (
     )
 )
 if defined CLIPATH (
-    echo %INFO% %TOOL_LABEL% %CLIPATH%
+    echo %INFO% %TOOL_LABEL% "%CLIPATH%"
 ) else (
     echo %LEVEL% %TOOL_LABEL% is not found.
     set "_EXIT_STATUS=1"
@@ -409,6 +411,8 @@ endlocal & exit /b %EXIT_STATUS%
 :: ============================================================================
 :CHECK_ICU_MACHINE
 
+setlocal
+set "DIRCMD="
 if not defined CONDA_PREFIX (
     echo %ERROR% USE_ICU=1 requires CONDA_PREFIX pointing to an active Conda environment.
     exit /b 1
@@ -442,17 +446,18 @@ exit /b 0
 :: 
 :: Accepts variable number of variable name candidates. For each name reports,
 :: if the corresponding variable is undefined or its value, if defined.
+:: Set VARS_TITLE before calling to replace default title.
 
 setlocal
 
 set "PAD10=          "
 set "WIDTH=25"
+if not defined VARS_TITLE (set "VARS_TITLE=Checking environment variables:")
 
 echo:
 echo ----------------------------------------------------------------------
-echo Checking environment variables:
-echo     %*
-echo:
+echo %WARN% %VARS_TITLE%
+echo %INFO%
 
 :NEXT_VAR
 
@@ -462,7 +467,7 @@ set "VAR_LABEL=%~1=%PAD10%%PAD10%%PAD10%%PAD10%"
 set "VAR_LABEL=!VAR_LABEL:~0,%WIDTH%!"
 
 if defined %~1 (
-    echo %INFO% %VAR_LABEL% ''!%~1!''
+    echo %INFO% %VAR_LABEL% `!%~1!`
 ) else (
     echo %WARN% %VAR_LABEL% not defined.
 )

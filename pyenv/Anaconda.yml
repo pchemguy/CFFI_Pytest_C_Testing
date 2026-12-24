@@ -4,11 +4,6 @@ channels:
   - nodefaults
 dependencies:
   - pyyaml
-  - coverage
-  - pyinstrument
-  - pytest
-  - pytest-benchmark
-  - pytest-cov
   - cffi
 #  - clang
 ##  - clangdev
